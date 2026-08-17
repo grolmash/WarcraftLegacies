@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using MacroTools.DummyCasters;
 using MacroTools.Spells;
 using MacroTools.Utils;
@@ -80,14 +81,14 @@ public sealed class MassAnySpell : Spell
       damage = Damage.Base + Damage.PerLevel * casterAbilityLevel;
     }
 
-    var dummyCaster = DummyCasterManager.GetGlobalDummyCaster();
-    foreach (var unit in units)
+    Action<unit>? afterCast = null;
+    if (damage > 0)
     {
-      dummyCaster.CastUnit(caster, DummyAbilityId, DummyAbilityOrderId, casterAbilityLevel, unit, DummyCastOriginType);
-      if (damage > 0)
-      {
+      afterCast = unit =>
         caster.DealDamage(unit, damage, false, false, attacktype.Normal, damagetype.Magic, weapontype.WhoKnows);
-      }
     }
+
+    DummyCasterManager.GetGlobalDummyCaster().CastUnits(caster, DummyAbilityId, DummyAbilityOrderId,
+      casterAbilityLevel, units, DummyCastOriginType, afterCast);
   }
 }

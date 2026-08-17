@@ -1,4 +1,6 @@
-﻿using MacroTools.Extensions;
+﻿using System;
+using System.Collections.Generic;
+using MacroTools.Extensions;
 using WCSharp.Shared.Data;
 
 namespace MacroTools.DummyCasters;
@@ -30,6 +32,43 @@ public sealed class GlobalDummyCaster
 
     _unit.IssueOrder(orderId, target);
     _unit.RemoveAbility(abilId);
+  }
+
+  /// <summary>
+  /// Casts one ability at multiple units while adding and removing the ability only once.
+  /// </summary>
+  public void CastUnits(unit caster, int abilId, int orderId, int level, IEnumerable<unit> targets,
+    DummyCastOriginType originType, Action<unit>? afterCast = null)
+  {
+    var isPrepared = false;
+
+    foreach (var target in targets)
+    {
+      if (!isPrepared)
+      {
+        _unit.SetOwner(caster.Owner);
+        _unit.AddAbility(abilId);
+        _unit.SetAbilityLevel(abilId, level);
+        isPrepared = true;
+      }
+
+      var originPoint = originType == DummyCastOriginType.Caster ? caster.GetPosition() : target.GetPosition();
+      _unit.X = originPoint.X;
+      _unit.Y = originPoint.Y;
+
+      if (originType == DummyCastOriginType.Caster)
+      {
+        _unit.FacePosition(target.GetPosition());
+      }
+
+      _unit.IssueOrder(orderId, target);
+      afterCast?.Invoke(target);
+    }
+
+    if (isPrepared)
+    {
+      _unit.RemoveAbility(abilId);
+    }
   }
 
   /// <summary>
