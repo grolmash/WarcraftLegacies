@@ -104,7 +104,7 @@ public sealed class DalaranShield : Spell
       }
     }
 
-    _hero.FacePosition(casterPosition);
+    _hero.FacePosition(casterPosition.X, casterPosition.Y);
     SetUnitAnimation(_hero, "channel");
     _hero.SetPausedEx(true);
     _hero.IsInvulnerable = true;
