@@ -23,10 +23,19 @@ public sealed class AbilitySpecificDummyCaster
   /// </summary>
   public void CastUnit(unit caster, int level, unit target, DummyCastOriginType originType)
   {
-    var originPoint = originType == DummyCastOriginType.Caster ? caster.GetPosition() : target.GetPosition();
     var whichPlayer = caster.Owner;
     _unit.SetOwner(whichPlayer);
-    _unit.SetPosition(originPoint.X, originPoint.Y);
+    if (originType == DummyCastOriginType.Caster)
+    {
+      _unit.X = caster.X;
+      _unit.Y = caster.Y;
+    }
+    else
+    {
+      _unit.X = target.X;
+      _unit.Y = target.Y;
+    }
+
     _unit.AddAbility(_abilityTypeId);
     _unit.SetAbilityLevel(_abilityTypeId, level);
 
@@ -42,7 +51,8 @@ public sealed class AbilitySpecificDummyCaster
   {
     var whichPlayer = caster.Owner;
     _unit.SetOwner(whichPlayer);
-    _unit.SetPosition(caster.X, caster.Y);
+    _unit.X = caster.X;
+    _unit.Y = caster.Y;
     _unit.AddAbility(_abilityTypeId);
     _unit.SetAbilityLevel(_abilityTypeId, level);
 
@@ -70,7 +80,8 @@ public sealed class AbilitySpecificDummyCaster
   public void CastPoint(player whichPlayer, int level, Point target)
   {
     _unit.SetOwner(whichPlayer);
-    _unit.SetPosition(target.X, target.Y);
+    _unit.X = target.X;
+    _unit.Y = target.Y;
     _unit.AddAbility(_abilityTypeId);
     _unit.SetAbilityLevel(_abilityTypeId, level);
     _unit.IssueOrder(_abilityOrderId, target.X, target.Y);

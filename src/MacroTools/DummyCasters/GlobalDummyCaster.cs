@@ -15,7 +15,9 @@ public sealed class GlobalDummyCaster
   /// </summary>
   public void CastUnit(unit caster, int abilId, int orderId, int level, unit target, DummyCastOriginType originType)
   {
-    if originType == DummyCastOriginType.Caster 
+    var owningPlayer = caster.Owner;
+    _unit.SetOwner(owningPlayer);
+    if (originType == DummyCastOriginType.Caster)
     {
       _unit.X = caster.X;
       _unit.Y = caster.Y;
@@ -25,8 +27,7 @@ public sealed class GlobalDummyCaster
       _unit.X = target.X;
       _unit.Y = target.Y;
     }
-    var owningPlayer = caster.Owner;
-    _unit.SetOwner(owningPlayer);
+
     _unit.AddAbility(abilId);
     _unit.SetAbilityLevel(abilId, level);
 
